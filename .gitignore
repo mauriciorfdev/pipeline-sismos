@@ -1,0 +1,4 @@
+.venv
+practica
+__pycache__
+*.log
