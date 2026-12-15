@@ -1,0 +1,1 @@
+SELECT id, magnitud, lugar FROM sismos ORDER BY magnitud DESC NULLS LAST LIMIT 5;

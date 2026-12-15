@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS sismos(
+  id  TEXT PRIMARY KEY,
+  magnitud NUMERIC,
+  lugar TEXT,
+  fecha TIMESTAMPTZ NOT NULL,
+  latitud DOUBLE PRECISION,
+  longitud DOUBLE PRECISION,
+  profundidad_km DOUBLE PRECISION
+);

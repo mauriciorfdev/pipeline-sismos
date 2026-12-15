@@ -2,3 +2,4 @@
 practica
 __pycache__
 *.log
+.env
