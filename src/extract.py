@@ -1,4 +1,6 @@
 import logging
+from collections.abc import Iterator
+from datetime import date, timedelta
 
 import requests
 
@@ -7,7 +9,15 @@ URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 logger = logging.getLogger(__name__)
 
 
-def extraer(inicio, fin, magnitud_min):
+def ventanas(inicio: date, fin: date, dias: int = 7) -> Iterator[tuple[str, str]]:
+    actual = inicio
+    while actual < fin:
+        siguiente = min(actual + timedelta(days=dias), fin)
+        yield actual.isoformat(), siguiente.isoformat()
+        actual = siguiente
+
+
+def extraer(inicio: str, fin: str, magnitud_min: float = 4.0) -> list[dict]:
     logger.info("Extrayendo sismos entre %s y %s", inicio, fin)
     params = {
         "format": "geojson",

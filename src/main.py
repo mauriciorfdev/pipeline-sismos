@@ -1,17 +1,22 @@
-# import logging
+import logging
+from datetime import date
 
-from extract import extraer
+from extract import extraer, ventanas
 from load import cargar
 from transform import aplanar_evento
 
-# logging.basicConfig(
-#    filename="etl.log",
-#    level=logging.INFO,
-#    format="%(asctime)s %(levelname)s %(name)s %(message)s",
-# )
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
 
-eventos = extraer("2026-01-01", "2026-01-02", 4)
 
-sismos = [aplanar_evento(e) for e in eventos]
-res = cargar(sismos)
-print(res)
+def main() -> None:
+    for desde, hasta in ventanas(date(2026, 1, 1), date(2026, 2, 1)):
+        eventos = extraer(desde, hasta, 4)
+        cargados = cargar([aplanar_evento(e) for e in eventos])
+        print(cargados)
+
+
+if __name__ == "__main__":
+    main()
