@@ -3,10 +3,25 @@ from collections.abc import Iterator
 from datetime import date, timedelta
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
+URL2 = "https://httpstat.us/503"
 
 logger = logging.getLogger(__name__)
+
+
+def crear_sesion() -> requests.Session:
+    reintentos = Retry(
+        total=4,
+        backoff_factor=1,
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET"],
+    )
+    sesion = requests.Session()
+    sesion.mount("https://", HTTPAdapter(max_retries=reintentos))
+    return sesion
 
 
 def ventanas(inicio: date, fin: date, dias: int = 7) -> Iterator[tuple[str, str]]:
@@ -25,7 +40,7 @@ def extraer(inicio: str, fin: str, magnitud_min: float = 4.0) -> list[dict]:
         "endtime": fin,
         "minmagnitude": magnitud_min,
     }
-    resp = requests.get(URL, params, timeout=1)
+    resp = crear_sesion().get(URL2, params=params, timeout=30)
     resp.raise_for_status()
     eventos = resp.json()["features"]
     logger.info("Descargados %d sismos", len(eventos))
