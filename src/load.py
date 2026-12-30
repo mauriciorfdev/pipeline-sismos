@@ -1,5 +1,6 @@
 import logging
 import os
+from datetime import date
 
 import psycopg
 from dotenv import load_dotenv
@@ -35,3 +36,9 @@ def cargar(sismos):
         cur.executemany(UPSERT, sismos)
     logger.info("Cargados %d sismos", len(sismos))
     return len(sismos)
+
+
+def ultima_fecha() -> date | None:
+    with conectar() as conn, conn.cursor() as cur:
+        cur.execute("SELECT MAX(fecha)::date FROM sismos")
+        return cur.fetchone()[0]

@@ -12,6 +12,14 @@ URL2 = "https://httpstat.us/503"
 logger = logging.getLogger(__name__)
 
 
+def rango_a_cargar(
+    ultima: date | None, hoy: date, inicio_por_defecto: date
+) -> tuple[date, date]:
+    if ultima is None:
+        return inicio_por_defecto, hoy
+    return ultima - timedelta(days=1), hoy
+
+
 def crear_sesion() -> requests.Session:
     reintentos = Retry(
         total=4,
@@ -40,7 +48,7 @@ def extraer(inicio: str, fin: str, magnitud_min: float = 4.0) -> list[dict]:
         "endtime": fin,
         "minmagnitude": magnitud_min,
     }
-    resp = crear_sesion().get(URL2, params=params, timeout=30)
+    resp = crear_sesion().get(URL, params=params, timeout=30)
     resp.raise_for_status()
     eventos = resp.json()["features"]
     logger.info("Descargados %d sismos", len(eventos))
